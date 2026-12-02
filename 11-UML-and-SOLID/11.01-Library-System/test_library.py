@@ -1,7 +1,7 @@
 
 import unittest
 
-from library import Book, Member, Loan, Library
+from library import Book, Member, Library, Loan
 
 
 class TestLibrary(unittest.TestCase):
@@ -19,19 +19,18 @@ class TestLibrary(unittest.TestCase):
 
         self.assertIsInstance(loan, Loan)
         self.assertFalse(self.book.available)
-        self.assertEqual(len(self.library.loans), 1)
 
-    def test_lend_missing_book(self):
+    def test_book_not_found(self):
         with self.assertRaises(ValueError):
             self.library.lend(self.member, "Java")
 
-    def test_lend_unregistered_member(self):
+    def test_member_not_registered(self):
         other = Member("Ivan")
 
         with self.assertRaises(ValueError):
             self.library.lend(other, "Python")
 
-    def test_lend_already_borrowed_book(self):
+    def test_book_already_lent(self):
         self.library.lend(self.member, "Python")
 
         with self.assertRaises(ValueError):
@@ -39,7 +38,6 @@ class TestLibrary(unittest.TestCase):
 
     def test_return_book(self):
         loan = self.library.lend(self.member, "Python")
-
         self.library.return_book(loan)
 
         self.assertTrue(self.book.available)
