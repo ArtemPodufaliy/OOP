@@ -1,5 +1,6 @@
 # OOP Repository
 Repository for Object-Oriented Programming (OOP)
+
 Розв'язки задач з файлів практика.md курсу. Мова — Python 3 (основна мова курсу), тести — вбудований unittest (запускаються й через pytest).
 
 Відповідність вимогам
