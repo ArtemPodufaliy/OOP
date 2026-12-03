@@ -1,44 +1,49 @@
+
 """Завдання 12.10. Поєднання принципів GRASP."""
 
 
 class Session:
-    """Information Expert: сеанс знає вільні та зайняті місця."""
+    """Information Expert: відповідає за стан місць."""
 
     def __init__(self, seats, price):
         self._available = set(seats)
         self.price = price
 
     def book_seat(self, seat):
-        """Бронює місце, якщо воно вільне."""
+        """Бронює вільне місце."""
         if seat not in self._available:
             raise ValueError("Місце зайняте або не існує")
 
         self._available.remove(seat)
 
+    def available_seats(self):
+        """Повертає список вільних місць."""
+        return sorted(self._available)
+
 
 class PriceRule:
-    """Інтерфейс для правил ціноутворення."""
+    """Базовий клас для розрахунку вартості."""
 
     def calculate(self, price):
         raise NotImplementedError
 
 
 class StandardPrice(PriceRule):
-    """Polymorphism: стандартне правило повертає повну ціну."""
+    """Polymorphism: стандартна ціна квитка."""
 
     def calculate(self, price):
         return price
 
 
 class VipPrice(PriceRule):
-    """Polymorphism: VIP-квиток має надбавку 50 відсотків."""
+    """Polymorphism: VIP-квиток дорожчий на 50 відсотків."""
 
     def calculate(self, price):
         return price * 1.5
 
 
 class Booking:
-    """Creator: бронювання створюється для конкретного сеансу."""
+    """Creator: зберігає інформацію про бронювання."""
 
     def __init__(self, session, seat, price):
         self.session = session
@@ -47,7 +52,7 @@ class Booking:
 
 
 class BookingRepository:
-    """Pure Fabrication: окремо зберігає бронювання."""
+    """Pure Fabrication: зберігає всі бронювання."""
 
     def __init__(self):
         self._bookings = []
@@ -60,7 +65,7 @@ class BookingRepository:
 
 
 class BookingController:
-    """Controller: приймає запит і координує бронювання."""
+    """Controller: керує процесом бронювання."""
 
     def __init__(self, repository):
         self._repository = repository
@@ -87,23 +92,78 @@ class BookingController:
             }
 
 
-# Відповідальність -> клас -> принцип GRASP:
-# Місця та їх стан -> Session -> Information Expert
-# Розрахунок ціни -> PriceRule -> Polymorphism
-# Створення бронювання -> Booking -> Creator
-# Збереження бронювань -> BookingRepository -> Pure Fabrication
-# Обробка запиту -> BookingController -> Controller
+# Information Expert -> Session
+# Polymorphism -> PriceRule
+# Creator -> Booking
+# Pure Fabrication -> BookingRepository
+# Controller -> BookingController
 
 
 if __name__ == "__main__":
-    session = Session(["A1", "A2"], 100)
+    session = Session(["A1", "A2", "A3", "A4"], 100)
+
     repository = BookingRepository()
     controller = BookingController(repository)
 
-    result = controller.book(session, "A1", StandardPrice())
+    print("=== Система бронювання квитків ===")
+    print("Початкова ціна:", session.price, "грн")
+    print("Вільні місця:", session.available_seats())
 
-    assert result["ok"] is True
-    assert result["price"] == 100
-    assert len(repository.all()) == 1
+    print("\n=== Перше бронювання ===")
 
-    print("Завдання 12.10 виконано")
+    result1 = controller.book(
+        session, "A1", StandardPrice()
+    )
+
+    print("Місце:", result1["seat"])
+    print("Результат:", "Успішно" if result1["ok"] else "Помилка")
+    print("Вартість:", result1["price"], "грн")
+
+    print("\n=== VIP-бронювання ===")
+
+    result2 = controller.book(
+        session, "A2", VipPrice()
+    )
+
+    print("Місце:", result2["seat"])
+    print("Результат:", "Успішно" if result2["ok"] else "Помилка")
+    print("Вартість:", result2["price"], "грн")
+
+    print("\n=== Повторне бронювання ===")
+
+    result3 = controller.book(
+        session, "A1", StandardPrice()
+    )
+
+    print("Результат:", result3["error"])
+
+    print("\n=== Вільні місця ===")
+    print(session.available_seats())
+
+    print("\n=== Усі бронювання ===")
+
+    for booking in repository.all():
+        print(
+            f"Місце {booking.seat} - "
+            f"{booking.price} грн"
+        )
+
+    print("\n=== Загальна сума ===")
+
+    total = sum(
+        booking.price for booking in repository.all()
+    )
+
+    print(total, "грн")
+
+    print("\n=== Перевірка результатів ===")
+
+    assert result1["ok"] is True
+    assert result2["ok"] is True
+    assert result3["ok"] is False
+    assert result1["price"] == 100
+    assert result2["price"] == 150
+    assert len(repository.all()) == 2
+    assert total == 250
+
+    print("Усі перевірки пройдено успішно!")
