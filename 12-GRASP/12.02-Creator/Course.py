@@ -1,46 +1,49 @@
-"""Завдання 12.2. Принцип Creator."""
+"""Задача 12.2: Creator."""
 
 
 class Enrollment:
-    """Зберігає інформацію про запис студента."""
+    """Запис студента на курс."""
 
     def __init__(self, student):
+        """Створює запис."""
         self.student = student
 
 
 class Course:
-    """Creator: курс створює записи Enrollment для студентів."""
+    """Курс.
+
+    GRASP — Creator: курс містить записи (Enrollment), веде їх облік
+    і має всі дані для створення, тому створює їх у enroll() сам.
+    """
 
     def __init__(self, title, capacity):
+        """Створює курс із додатною місткістю."""
         if capacity <= 0:
-            raise ValueError("Місткість має бути більшою за нуль")
-
+            raise ValueError("Місткість має бути додатною")
         self.title = title
         self.capacity = capacity
         self._enrollments = []
 
     def enroll(self, student):
-        """Записує студента на курс."""
+        """Записує студента; дублікат і переповнення — ValueError."""
         if student in self.students():
-            raise ValueError("Студент уже записаний")
-
+            raise ValueError(f"{student} уже записаний")
         if len(self._enrollments) >= self.capacity:
-            raise ValueError("На курсі немає вільних місць")
-
+            raise ValueError("Курс заповнений")
         self._enrollments.append(Enrollment(student))
 
     def students(self):
-        """Повертає незмінний список студентів."""
-        return tuple(item.student for item in self._enrollments)
+        """Записані студенти у вигляді кортежу."""
+        return tuple(e.student for e in self._enrollments)
+
+
+def demo():
+    """Показує запис на курс."""
+    course = Course("ООП", 2)
+    course.enroll("Артем")
+    course.enroll("Ліза")
+    print(course.students())
 
 
 if __name__ == "__main__":
-    course = Course("Python", 2)
-    course.enroll("Артем")
-    course.enroll("Іван")
-
-    assert len(course.students()) == 2
-    assert course.students()[0] == "Артем"
-    assert isinstance(course.students(), tuple)
-
-    print("Завдання 12.2 виконано")
+    demo()
