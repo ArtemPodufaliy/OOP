@@ -1,14 +1,15 @@
+
 """Завдання 12.3. Принцип Controller."""
 
 
 class TodoList:
-    """Модель зберігає та змінює список завдань."""
+    """Модель зберігає список завдань."""
 
     def __init__(self):
         self._tasks = []
 
     def add(self, text):
-        """Додає нове завдання."""
+        """Додає завдання."""
         self._tasks.append({"text": text, "done": False})
 
     def complete(self, number):
@@ -19,18 +20,18 @@ class TodoList:
         self._tasks[number - 1]["done"] = True
 
     def tasks(self):
-        """Повертає копії завдань."""
+        """Повертає список завдань."""
         return [task.copy() for task in self._tasks]
 
 
 class TodoController:
-    """Controller: приймає команди та керує моделлю."""
+    """Controller обробляє команди користувача."""
 
     def __init__(self, todo):
         self._todo = todo
 
     def handle(self, command):
-        """Обробляє команду користувача."""
+        """Виконує отриману команду."""
         parts = command.split(" ", 1)
         action = parts[0]
 
@@ -40,36 +41,45 @@ class TodoController:
 
         if action == "done" and len(parts) == 2:
             try:
-                number = int(parts[1])
-                self._todo.complete(number)
+                self._todo.complete(int(parts[1]))
                 return "Завдання виконано"
             except ValueError:
                 return "Помилка: неправильний номер"
 
         if action == "list":
             tasks = self._todo.tasks()
+
             if not tasks:
                 return "Список порожній"
 
-            return "\n".join(
-                f"{i + 1}. {task['text']} - "
-                f"{'виконано' if task['done'] else 'не виконано'}"
-                for i, task in enumerate(tasks)
-            )
+            result = []
+            for i, task in enumerate(tasks, start=1):
+                status = "виконано" if task["done"] else "не виконано"
+                result.append(f"{i}. {task['text']} - {status}")
+
+            return "\n".join(result)
 
         return "Невідома команда"
 
 
-def run_ui(controller, lines):
-    """Простий інтерфейс для запуску команд."""
-    return [controller.handle(line) for line in lines]
+def run_ui(controller, commands):
+    """Запускає команди та показує відповіді."""
+    for command in commands:
+        print(f"\nКоманда: {command}")
+        print(f"Відповідь: {controller.handle(command)}")
 
 
 if __name__ == "__main__":
     controller = TodoController(TodoList())
 
-    assert controller.handle("add Купити хліб") == "Завдання додано"
-    assert "Купити хліб" in controller.handle("list")
-    assert controller.handle("done 1") == "Завдання виконано"
+    commands = [
+        "add Купити хліб",
+        "add Вивчити Python",
+        "list",
+        "done 1",
+        "list",
+        "done 5",
+        "hello"
+    ]
 
-    print("Завдання 12.3 виконано")
+    run_ui(controller, commands)
