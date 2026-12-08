@@ -1,48 +1,31 @@
-
 class Car:
-    """Клас для роботи з автомобілем і пальним."""
+    """Car with a fuel tank. A new car has no fuel."""
 
-    def __init__(self, brand, tank_capacity, fuel, consumption):
+    def __init__(self, brand: str, tank_size: float, per_100_km: float):
+        if tank_size <= 0 or per_100_km <= 0:
+            raise ValueError("Tank size and consumption must be positive.")
+
         self.brand = brand
-        self.tank_capacity = tank_capacity
-        self.fuel = fuel
-        self.consumption = consumption
+        self.tank_size = tank_size
+        self.per_100_km = per_100_km
+        self.fuel = 0.0
 
-    # Заправлення автомобіля
-    def refuel(self, l):
-        self.fuel += l
+    def refuel(self, liters: float):
+        if liters < 0:
+            raise ValueError("Liters can't be negative.")
 
-        # Бак не може містити більше пального за свою місткість
-        if self.fuel > self.tank_capacity:
-            self.fuel = self.tank_capacity
+        self.fuel = min(self.fuel + liters, self.tank_size)
 
-    # Рух автомобіля
-    def drive(self, km):
-        possible = self.fuel / self.consumption * 100
+    def drive(self, km: float) -> float:
+        """Drive and return the distance that was actually covered."""
+        if km < 0:
+            raise ValueError("Distance can't be negative.")
 
-        # Визначаємо фактичну відстань
-        if km > possible:
-            km = possible
+        distance = min(km, self.range_left())
+        used_fuel = distance * self.per_100_km / 100
+        self.fuel = max(self.fuel - used_fuel, 0)
 
-        # Витрачаємо пальне
-        self.fuel -= km * self.consumption / 100
+        return distance
 
-        return km
-
-    # Залишок запасу ходу
-    def range_left(self):
-        return self.fuel / self.consumption * 100
-
-
-# Створення трьох автомобілів
-c1 = Car("Volkswagen", 60, 30, 8)
-c2 = Car("BMW", 70, 40, 10)
-c3 = Car("Opel", 50, 20, 7)
-
-print("Запас ходу c1:", c1.range_left(), "км")
-print("Пройдена відстань:", c1.drive(200), "км")
-
-c2.refuel(20)
-
-print("Пальне у c2:", c2.fuel, "л")
-print("Запас ходу c3:", c3.range_left(), "км")
+    def range_left(self) -> float:
+        return self.fuel / self.per_100_km * 100
