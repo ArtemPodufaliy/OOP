@@ -1,30 +1,18 @@
-
 class Rectangle:
-    """Клас для роботи з прямокутником."""
+    """Rectangle with positive width and height."""
 
-    def __init__(self, width, height):
+    def __init__(self, width: float, height: float):
+        if width <= 0 or height <= 0:
+            raise ValueError("Sides must be positive.")
+
         self.width = width
         self.height = height
 
-    # Обчислення площі
-    def area(self):
+    def area(self) -> float:
         return self.width * self.height
 
-    # Обчислення периметра
-    def perimeter(self):
+    def perimeter(self) -> float:
         return 2 * (self.width + self.height)
 
-    # Перевірка, чи є квадратом
-    def is_square(self):
+    def is_square(self) -> bool:
         return self.width == self.height
-
-
-# Створення трьох прямокутників
-r1 = Rectangle(5, 10)
-r2 = Rectangle(4, 4)
-r3 = Rectangle(3, 7)
-
-print("Площа r1:", r1.area())
-print("Периметр r1:", r1.perimeter())
-print("Чи є r2 квадратом:", r2.is_square())
-print("Площа r3:", r3.area())
