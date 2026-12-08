@@ -1,36 +1,26 @@
-
-"""Тести до задачі 1.1."""
-import unittest
-
-from ch01_classes.point import Point
+from project.point import Point
 
 
-class TestPoint(unittest.TestCase):
-    """Тести класу Point."""
+def test_distance_to_returns_correct_value():
+    # Arrange
+    first = Point(0, 0)
+    second = Point(3, 4)
 
-    def test_initial_coordinates(self):
-        """Перевірка початкових координат."""
-        p = Point(3, 4)
-        self.assertEqual((p.x, p.y), (3, 4))
+    # Act
+    distance = first.distance_to(second)
 
-    def test_move(self):
-        """Перевірка переміщення точки."""
-        p = Point(2, 3)
-        p.move(4, 5)
-        self.assertEqual((p.x, p.y), (6, 8))
-
-    def test_distance(self):
-        """Відстань між точками."""
-        a = Point(0, 0)
-        b = Point(3, 4)
-        self.assertEqual(a.distance_to(b), 5)
-
-    def test_is_origin(self):
-        """Перевірка початку координат."""
-        p = Point(0, 0)
-        self.assertTrue(p.is_origin())
+    # Assert
+    assert distance == 5
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_move_changes_coordinates():
+    point = Point(1, 1)
 
+    point.move(2, -3)
+
+    assert (point.x, point.y) == (3, -2)
+
+
+def test_is_origin_only_for_zero_point():
+    assert Point(0, 0).is_origin()
+    assert not Point(0, 1).is_origin()
