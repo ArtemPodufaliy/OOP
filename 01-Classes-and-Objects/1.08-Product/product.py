@@ -1,35 +1,25 @@
-
 class Product:
-    """Клас для роботи з товаром."""
+    """Product with a price and a discount in percents."""
 
-    def __init__(self, name, price, discount=0):
+    def __init__(self, name: str, price: float, discount: int = 0):
+        if price < 0:
+            raise ValueError("Price can't be negative.")
+
         self.name = name
         self.price = price
-        self.discount = discount
+        self.set_discount(discount)
 
-    # Обчислення ціни зі знижкою
-    def final_price(self):
-        return self.price - self.price * self.discount / 100
+    def set_discount(self, percent: int):
+        if percent < 0 or percent > 100:
+            raise ValueError("Discount must be between 0 and 100.")
 
-    # Встановлення знижки
-    def set_discount(self, p):
-        if p < 0 or p > 100:
-            raise ValueError("Знижка має бути від 0 до 100")
-        self.discount = p
+        self.discount = percent
 
-    # Загальна вартість кількох товарів
-    def total(self, qty):
-        return self.final_price() * qty
+    def final_price(self) -> float:
+        return self.price * (1 - self.discount / 100)
 
+    def total(self, quantity: int) -> float:
+        if quantity < 0:
+            raise ValueError("Quantity can't be negative.")
 
-# Створення трьох товарів
-p1 = Product("Телефон", 10000, 10)
-p2 = Product("Навушники", 2000)
-p3 = Product("Миша", 500, 20)
-
-print("Ціна телефону:", p1.final_price())
-print("Вартість трьох навушників:", p2.total(3))
-print("Ціна миші:", p3.final_price())
-
-p2.set_discount(15)
-print("Нова ціна навушників:", p2.final_price())
+        return self.final_price() * quantity
