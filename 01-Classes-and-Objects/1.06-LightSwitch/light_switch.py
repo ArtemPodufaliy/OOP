@@ -1,35 +1,16 @@
-
 class LightSwitch:
-    """Клас вимикача світла."""
+    """Switch that counts how many times it was toggled."""
 
-    def __init__(self):
-        self.state = False  # Спочатку вимкнено
-        self.count = 0      # Кількість перемикань
+    def __init__(self, is_on: bool = False):
+        self._is_on = is_on
+        self._switches = 0
 
-    # Зміна стану вимикача
     def toggle(self):
-        self.state = not self.state
-        self.count += 1
+        self._is_on = not self._is_on
+        self._switches += 1
 
-    # Перевірка стану
-    def is_on(self):
-        return self.state
+    def is_on(self) -> bool:
+        return self._is_on
 
-    # Кількість перемикань
-    def switches(self):
-        return self.count
-
-
-# Створення трьох вимикачів
-l1 = LightSwitch()
-l2 = LightSwitch()
-l3 = LightSwitch()
-
-l1.toggle()
-l1.toggle()
-l2.toggle()
-
-print("Вимикач 1 увімкнений:", l1.is_on())
-print("Кількість перемикань l1:", l1.switches())
-print("Вимикач 2 увімкнений:", l2.is_on())
-print("Вимикач 3 увімкнений:", l3.is_on())
+    def switches(self) -> int:
+        return self._switches
